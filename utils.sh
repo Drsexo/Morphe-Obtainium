@@ -675,6 +675,10 @@ dl_apkmirror() {
         app_slug="${app_slug##*/}"
         apkmname=$($HTMLQ "h1.marginZero" --text <<<"$__APKMIRROR_RESP__")
         apkmname="${apkmname,,}" apkmname="${apkmname// /-}" apkmname="${apkmname//[^a-z0-9-]/}"
+        if [[ "$apkmname" == dmcaed-name---* ]]; then
+                apkmname="${args[app_name],,}-${apkmname#dmcaed-name---}"
+                apkmname="${apkmname// /-}"
+        fi
         local search_version=${version//./-}
         search_version=${search_version//_/-}
         search_version=${search_version,,}
