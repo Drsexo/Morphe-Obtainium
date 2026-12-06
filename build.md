@@ -1,7 +1,5 @@
-# Build 2026-12-05
+# Build 2026-12-06
 
-YouTube-Morphe `21.47.484` ✅  
-YouTube-Music-Morphe `9.47.53` ✅  
-Reddit-Morphe `2026.49.0` ✅  
-Twitch-Lurk `32.3.0` ✅  
+X-Piko `12.48.1-prod.01` ✅  
+Instagram-Piko `456.0.0.53.78` ✅  
 
