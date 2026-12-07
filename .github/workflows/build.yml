@@ -90,7 +90,7 @@ jobs:
             [ "$BUILD_FACEBOOK" = "true" ] && FILTER="${FILTER:+$FILTER,}Facebook-Hush"
             [ "$BUILD_GOOGLE_PHOTOS" = "true" ] && FILTER="${FILTER:+$FILTER,}Google-Photos-Morphe"
             [ "$BUILD_TWITCH" = "true" ] && FILTER="${FILTER:+$FILTER,}Twitch-Lurk"
-            [ "$BUILD_DISCORD" = "true" ] && FILTER="${FILTER:+$FILTER,}Discord-Bettercord"
+            [ "$BUILD_DISCORD" = "true" ] && FILTER="${FILTER:+$FILTER,}Discord-Fifix"
             echo "Manual trigger - build filter: ${FILTER:-none selected}"
             if [ -n "$FILTER" ]; then
               echo "SHOULD_BUILD=1" >> $GITHUB_OUTPUT
@@ -223,15 +223,15 @@ jobs:
             BUILD_TWITCH="true"
           fi
 
-          DISCORD_PATCHES_VER=$(get_patches_version "Discord-Bettercord")
-          DISCORD_LAST_VER=$(get_last_patches_ver "bettercord-patches")
+          DISCORD_PATCHES_VER=$(get_patches_version "Discord-Fifix")
+          DISCORD_LAST_VER=$(get_last_patches_ver "fifix")
           if [ "$DISCORD_PATCHES_VER" = "dev" ]; then
-            DISCORD_LATEST=$(get_latest_upstream_ver "Kevz-ozz/Bettercord-Patches" "true")
+            DISCORD_LATEST=$(get_latest_upstream_ver "fyfixCOM/fifix" "true")
           else
-            DISCORD_LATEST=$(get_latest_upstream_ver "Kevz-ozz/Bettercord-Patches" "false")
+            DISCORD_LATEST=$(get_latest_upstream_ver "fyfixCOM/fifix" "false")
           fi
           if [ -z "$DISCORD_LAST_VER" ] || [ "$DISCORD_LAST_VER" != "$DISCORD_LATEST" ]; then
-            echo "Discord patches (Bettercord-Patches): '${DISCORD_LAST_VER:-none}' -> '${DISCORD_LATEST}'"
+            echo "Discord patches (fifix): '${DISCORD_LAST_VER:-none}' -> '${DISCORD_LATEST}'"
             BUILD_DISCORD="true"
           fi
 
@@ -243,7 +243,7 @@ jobs:
           [ "$BUILD_FACEBOOK" = "true" ] && BUILD_FILTER="${BUILD_FILTER:+$BUILD_FILTER,}facebook-hush"
           [ "$BUILD_GOOGLE_PHOTOS" = "true" ] && BUILD_FILTER="${BUILD_FILTER:+$BUILD_FILTER,}google-photos-morphe"
           [ "$BUILD_TWITCH" = "true" ] && BUILD_FILTER="${BUILD_FILTER:+$BUILD_FILTER,}twitch-lurk"
-          [ "$BUILD_DISCORD" = "true" ] && BUILD_FILTER="${BUILD_FILTER:+$BUILD_FILTER,}discord-bettercord"
+          [ "$BUILD_DISCORD" = "true" ] && BUILD_FILTER="${BUILD_FILTER:+$BUILD_FILTER,}discord-fifix"
 
           if [ -n "$BUILD_FILTER" ]; then
             echo "SHOULD_BUILD=1" >> $GITHUB_OUTPUT
