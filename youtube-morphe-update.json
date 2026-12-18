@@ -1,6 +1,6 @@
 {
-    "version": "v21.49.128 (patches 2.6.0)",
-    "versionCode": 20261214,
-    "zipUrl": "https://github.com/Drsexo/Morphe-Obtainium/releases/download/youtube-morphe-v21.49.128/youtube-morphe-module-v21.49.128-arm64-v8a.zip",
+    "version": "v21.51.367 (patches 2.7.0-dev.5)",
+    "versionCode": 20261218,
+    "zipUrl": "https://github.com/Drsexo/Morphe-Obtainium/releases/download/youtube-morphe-v21.51.367/youtube-morphe-module-v21.51.367-arm64-v8a.zip",
     "changelog": "https://raw.githubusercontent.com/Drsexo/Morphe-Obtainium/update/build.md"
   }
