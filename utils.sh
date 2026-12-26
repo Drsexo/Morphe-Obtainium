@@ -414,11 +414,15 @@ get_patch_last_supported_ver() {
                         return 1
                 fi
                 local ver vers="" NL=$'\n'
-                while IFS= read -r line; do
-                        line="${line:1:${#line}-2}"
-                        ver=$(sed -n "/^Name: $line\$/,/^\$/p" <<<"$op" | sed -n "/^Compatible versions:\$/,/^\$/p" | tail -n +2)
-                        vers=${ver}${NL}
-                done <<<"$(list_args "$inc_sel")"
+                if [ "$inc_sel" = all ]; then
+                        vers=$(sed -n '/^Compatible versions:$/,/^$/p' <<<"$op" | tail -n +2)
+                else
+                        while IFS= read -r line; do
+                                line="${line:1:${#line}-2}"
+                                ver=$(sed -n "/^Name: $line\$/,/^\$/p" <<<"$op" | sed -n "/^Compatible versions:\$/,/^\$/p" | tail -n +2)
+                                vers=${vers}${ver}${NL}
+                        done <<<"$(list_args "$inc_sel")"
+                fi
                 vers=$(awk '{$1=$1}1' <<<"$vers")
                 if [ "$vers" ]; then
                         get_highest_ver <<<"$vers"
@@ -916,7 +920,7 @@ build_rv() {
 
         local p_patcher_args=()
         if [ "${args[excluded_patches]}" ]; then p_patcher_args+=("$(join_args "${args[excluded_patches]}" -d)"); fi
-        if [ "${args[included_patches]}" ]; then p_patcher_args+=("$(join_args "${args[included_patches]}" -e)"); fi
+        if [ "${args[included_patches]}" != all ] && [ "${args[included_patches]}" ]; then p_patcher_args+=("$(join_args "${args[included_patches]}" -e)"); fi
         [ "${args[exclusive_patches]}" = true ] && p_patcher_args+=("--exclusive")
 
         local tried_dl=()
@@ -953,6 +957,26 @@ build_rv() {
         local is_experimental="false"
         if [ "$version_mode" = "experimental" ]; then is_experimental="true"; fi
         list_patches=$(patches_list "$cli_jar" "$patches_jar" "$pkg_name" "$is_experimental") || return 1
+        if [ "${args[included_patches]}" = all ]; then
+                local _in_names _in_skip _in_args=""
+                _in_names=$(sed -n 's/^Name: //p' <<<"$list_patches")
+                while IFS= read -r _in_skip; do
+                        [ -z "$_in_skip" ] && continue
+                        _in_names=$(grep -vxF "$_in_skip" <<<"$_in_names" || :)
+                done <<<"$( {
+                        grep '^Name: ' <<<"$list_patches" | grep -i "gmscore\|microg\|disable play store updates" | sed 's/^Name: //'
+                        [ -n "${args[excluded_patches]}" ] && list_args "${args[excluded_patches]}" | sed 's/^"//;s/"$//'
+                } )"
+                while IFS= read -r _in_skip; do
+                        [ -z "$_in_skip" ] && continue
+                        _in_skip=$(sed 's/[\\"$`]/\\&/g' <<<"$_in_skip")
+                        _in_args+="-e \"${_in_skip}\" "
+                done <<<"$_in_names"
+                if [ -n "$_in_args" ]; then
+                        p_patcher_args+=("${_in_args% }")
+                        pr "include-all: enabling $(grep -c '^' <<<"$_in_names") patches for '${table}'"
+                fi
+        fi
         local get_latest_ver=false
         local use_version_fallback=false
         if isoneof "$version_mode" "auto" "experimental"; then
