@@ -958,15 +958,22 @@ build_rv() {
         if [ "$version_mode" = "experimental" ]; then is_experimental="true"; fi
         list_patches=$(patches_list "$cli_jar" "$patches_jar" "$pkg_name" "$is_experimental") || return 1
         if [ "${args[included_patches]}" = all ]; then
-                local _in_names _in_skip _in_args=""
+                local _in_names _in_skip _in_args="" _in_risky _in_brand
                 _in_names=$(sed -n 's/^Name: //p' <<<"$list_patches")
+                _in_risky=$(awk '/^Name: /{ n=substr($0,7); p=0 } /^Description: Account [Rr]isk:/{ if(n!="" && !p){ print n; p=1 } }' <<<"$list_patches")
                 while IFS= read -r _in_skip; do
                         [ -z "$_in_skip" ] && continue
                         _in_names=$(grep -vxF "$_in_skip" <<<"$_in_names" || :)
                 done <<<"$( {
                         grep '^Name: ' <<<"$list_patches" | grep -i "gmscore\|microg\|disable play store updates" | sed 's/^Name: //'
                         [ -n "${args[excluded_patches]}" ] && list_args "${args[excluded_patches]}" | sed 's/^"//;s/"$//'
+                        printf '%s\n' "$_in_risky"
                 } )"
+                _in_brand=$(grep '^Name: ' <<<"$list_patches" | grep -i "custom branding" | sed 's/^Name: //' || :)
+                if [ -n "$_in_brand" ] && grep -qxF "$_in_brand" <<<"$_in_names"; then
+                        _in_names=$(grep -vxF "$_in_brand" <<<"$_in_names" || :)
+                        _in_names=$(printf '%s\n%s\n' "$_in_names" "$_in_brand")
+                fi
                 while IFS= read -r _in_skip; do
                         [ -z "$_in_skip" ] && continue
                         _in_skip=$(sed 's/[\\"$`]/\\&/g' <<<"$_in_skip")
@@ -974,6 +981,9 @@ build_rv() {
                 done <<<"$_in_names"
                 if [ -n "$_in_args" ]; then
                         p_patcher_args+=("${_in_args% }")
+                        if [ -n "$_in_risky" ]; then
+                                pr "include-all: skipping $(grep -c '^' <<<"$_in_risky") account-risk patches for '${table}': $(sed -z 's/\n/, /g;s/, $//' <<<"$_in_risky")"
+                        fi
                         pr "include-all: enabling $(grep -c '^' <<<"$_in_names") patches for '${table}'"
                 fi
         fi
